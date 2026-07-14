@@ -1,37 +1,32 @@
-const nav = document.querySelector('.nav-wrap');
-const reveals = document.querySelectorAll('.reveal');
-const menuToggle = document.querySelector('.menu-toggle');
-const navLinks = document.querySelector('.nav-links');
-const sectionLinks = [...document.querySelectorAll('.nav-links a[href^="#"]')];
+const header = document.querySelector('.site-header');
+const menuButton = document.querySelector('.menu-button');
+const menu = document.querySelector('.nav-menu');
+const navLinks = [...document.querySelectorAll('.nav-menu a[href^="#"]')];
 
-window.addEventListener('scroll', () => nav.classList.toggle('scrolled', window.scrollY > 12), { passive: true });
-
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('visible');
-      observer.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.12 });
-
-reveals.forEach((element) => observer.observe(element));
 document.getElementById('year').textContent = new Date().getFullYear();
 
-menuToggle.addEventListener('click', () => {
-  const open = navLinks.classList.toggle('open');
-  menuToggle.setAttribute('aria-expanded', String(open));
+window.addEventListener('scroll', () => {
+  header.classList.toggle('scrolled', window.scrollY > 8);
+}, { passive: true });
+
+menuButton.addEventListener('click', () => {
+  const isOpen = menu.classList.toggle('open');
+  menuButton.setAttribute('aria-expanded', String(isOpen));
+  menuButton.querySelector('.menu-label').textContent = isOpen ? 'Close' : 'Menu';
 });
 
-sectionLinks.forEach((link) => link.addEventListener('click', () => {
-  navLinks.classList.remove('open');
-  menuToggle.setAttribute('aria-expanded', 'false');
+navLinks.forEach((link) => link.addEventListener('click', () => {
+  menu.classList.remove('open');
+  menuButton.setAttribute('aria-expanded', 'false');
+  menuButton.querySelector('.menu-label').textContent = 'Menu';
 }));
 
 const sectionObserver = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
     if (!entry.isIntersecting) return;
-    sectionLinks.forEach((link) => link.classList.toggle('active', link.getAttribute('href') === `#${entry.target.id}`));
+    navLinks.forEach((link) => {
+      link.classList.toggle('active', link.getAttribute('href') === `#${entry.target.id}`);
+    });
   });
 }, { rootMargin: '-25% 0px -65%', threshold: 0 });
 
